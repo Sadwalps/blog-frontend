@@ -3,10 +3,15 @@ import { serverURL } from "./serverUrl"
 
 //api to add post
 export const addpostAPI = async(reqBody)=>{
-    return await commonAPI(`POST`, `${serverURL}/addPost`, reqBody)
+    return await commonAPI(`POST`, `${serverURL}/addPost`, reqBody )
 }
 
 //api to get post
-export const getpostAPI = async()=>{
-    return await commonAPI(`GET` , `${serverURL}/getPost`,"")
+export const getpostAPI= async()=>{
+    return await commonAPI(`GET`, `${serverURL}/getPost`,{})
+}
+
+//api to delete post
+export const deletepostAPI = async(id)=>{
+    return await commonAPI(`DELETE`, `${serverURL}/deletePost/${id}`,{})
 }

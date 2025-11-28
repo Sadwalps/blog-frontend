@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import Card from 'react-bootstrap/Card';
-import { addpostAPI, getpostAPI } from '../services/allApi';
+import { addpostAPI, deletepostAPI, getpostAPI } from '../services/allApi';
+import Edit from '../components/Edit';
 function Home() {
     const [show, setShow] = useState(false);
     const [postdetails, setPostdetails] = useState({
@@ -13,7 +14,9 @@ function Home() {
     })
     console.log(postdetails);
 
-    const [datas, setDatas] = useState([])
+    const [post, setPost] = useState([])
+    const [deletestatus, setDeletestatus] = useState("")
+    const [addstatus, setAddstatus] = useState([])
 
     const handleCancel = () => {
         setPostdetails({
@@ -31,9 +34,13 @@ function Home() {
             const reqBody = new FormData()
             reqBody.append("title", title)
             reqBody.append("content", content)
-            const result = await addpostAPI(reqBody )
+            const result = await addpostAPI(reqBody)
             if (result.status == 200) {
                 alert(`Post Successfully Added`)
+                setAddstatus(result)
+                setTimeout(() => {
+                    handleClose()
+                }, 1000);
             } else if (result.status == 406) {
                 alert(result.response.data)
             } else {
@@ -43,24 +50,34 @@ function Home() {
 
     }
 
-    const getpost = async()=>{
+    const allpost = async () => {
         const result = await getpostAPI()
-        if(result.status ==200){
-            setDatas(result.data)
-            console.log(result.data);
-            
-        }else{
-            console.log(`Something went wrong`);
-            
-        }
+        console.log(result);
+        setPost(result.data)
     }
-useEffect(()=>{
-    getpost()
-})
+    console.log(post);
 
+    const handleClose = () => {
+        setShow(false);
+        handleCancel()
+    }
 
+    const handleDelete = async (_id) => {
+        const result = await deletepostAPI(_id)
+        if (result.status == 200) {
+            alert(`Post deleted successfully`)
+            setDeletestatus(result)
+        } else {
+            alert(`Something went wrong`)
+        }
 
-    const handleClose = () => setShow(false);
+    }
+
+    useEffect(() => {
+        allpost()
+
+    }, [addstatus, deletestatus])
+
     const handleShow = () => setShow(true);
     return (
         <>
@@ -91,19 +108,29 @@ useEffect(()=>{
             {/* Added Post */}
             <div className='container-fluid pt-5 pb-5' >
                 <h1 className='text-center text-info mb-4' style={{ fontWeight: "bold" }}> Added Posts</h1>
-                <div className="row">
-                    <div className="col-md-4 p-1">
-                        <Card className='rounded w-100 bg-info  text-light' >
-                            <Card.Body>
-                                <h2 className='text-center' style={{ fontWeight: "bold" }}>Title</h2>
-                                <h5 className='text-center'>content</h5>
+                {post ? <div className="row">
+                    {post?.map((item) => (<div className="col-md-4 p-1">
+                        <Card className='rounded w-100 bg-info  text-light mt-1' >
+                            <Card.Body className=''>
+                                <h2 className='text-center' style={{ fontWeight: "bold" }}>{item?.title}</h2>
+                                <h5 className='text-center'>{item?.content}</h5>
+                                <div className='d-flex justify-content-between mt-2'>
+                                   <Edit editdetails = {item} />
+                                    <button onClick={() => handleDelete(item?._id)} className='btn btn-light rounded ' style={{ float: "right", fontWeight: "bold" }}>
+                                        Delete Post
+                                    </button>
+                                </div>
+
                             </Card.Body>
                         </Card>
-                    </div>
-                    <div className="col-md-4"></div>
-                    <div className="col-md-4"></div>
-                </div>
+                    </div>))}
+                </div> :
+                    <h1 className='text-info text-center mt-5 ' style={{ fontWeight: "bold" }}>
+                        No Posts added yet!!!
+                    </h1>}
             </div>
+
+
 
         </>
     )
