@@ -16,6 +16,7 @@ function Home() {
 
     const [post, setPost] = useState([])
     const [deletestatus, setDeletestatus] = useState("")
+    const [updatestatus, setUpdatestatus] = useState("")
     const [addstatus, setAddstatus] = useState([])
 
     const handleCancel = () => {
@@ -47,7 +48,6 @@ function Home() {
                 alert(`Something went wrong`)
             }
         }
-
     }
 
     const allpost = async () => {
@@ -70,20 +70,18 @@ function Home() {
         } else {
             alert(`Something went wrong`)
         }
-
     }
 
     useEffect(() => {
         allpost()
-
-    }, [addstatus, deletestatus])
+    }, [addstatus, deletestatus, updatestatus])
 
     const handleShow = () => setShow(true);
     return (
         <>
             <Nav />
             <div className='Homepage d-flex justify-content-center align-items-center'>
-                <button onClick={handleShow} className='btn btn-primary btn-lg rounded'>Add Blog</button>
+                <button onClick={handleShow} className='btn btn-info text-light btn-lg rounded' style={{ fontWeight: "bold" }}>Add Blog</button>
 
                 {/* modal for add blog */}
                 <Modal show={show} onHide={handleClose}>
@@ -115,8 +113,8 @@ function Home() {
                                 <h2 className='text-center' style={{ fontWeight: "bold" }}>{item?.title}</h2>
                                 <h5 className='text-center'>{item?.content}</h5>
                                 <div className='d-flex justify-content-between mt-2'>
-                                   <Edit editdetails = {item} />
-                                    <button onClick={() => handleDelete(item?._id)} className='btn btn-light rounded ' style={{ float: "right", fontWeight: "bold" }}>
+                                    <Edit editdetails={item} setUpdatestatus={setUpdatestatus} />
+                                    <button onClick={() => handleDelete(item?._id)} className='btn btn-light text-info rounded ' style={{ float: "right", fontWeight: "bold" }}>
                                         Delete Post
                                     </button>
                                 </div>
